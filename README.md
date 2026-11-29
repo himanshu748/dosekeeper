@@ -8,9 +8,7 @@ In one documented four-vCPU QEMU/KVM run, the simulated controller restarted thr
 
 ## Review the recorded QNX run
 
-Open `web/evidence.html` from a checkout to review the documented QNX 8.0
-run offline. The page needs no gateway, credentials or licence. It shows the
-recorded outcome and the timing limits of a four-vCPU QEMU/KVM guest.
+[Follow a controller restart in your browser](docs/recovery-walkthrough.md) to see the supervisor’s two recovery paths and check the measured outcomes against their source. For offline review, open `web/evidence.html` in a checkout.
 
 The archived notes record 18 ms to recover after controller exit and 63 ms after a hang. These measurements come from one guest run. Fresh target footage and raw captures are still pending.
 
@@ -18,8 +16,7 @@ On a host with GCC, `make -C qnx test` runs the portable parser, encoder,
 interlock and checkpoint tests. GitHub Actions runs the same host suite.
 For a native recording, use the [QNX setup](docs/run.md) and
 [one-take shotlist](VIDEO_SHOTLIST.md). The
-[Devpost project](https://devpost.com/software/dosekeeper) is a draft awaiting
-a public video and submission.
+[Devpost project](https://devpost.com/software/dosekeeper) is public. The QNX event submission and public demo video are pending.
 
 ## What it shows
 
