@@ -14,10 +14,15 @@ http.createServer(async (req, res) => {
   if (req.url.startsWith('/api/')) {
     const up = http.request({ host: target.hostname, port: target.port, path: req.url, method: req.method, timeout: 8000 }, (r) => {
       res.writeHead(r.statusCode, { 'content-type': 'application/json', 'cache-control': 'no-store' });
+      r.on('error', () => res.destroy());
       r.pipe(res);
     });
     up.on('timeout', () => up.destroy(new Error('timeout')));
-    up.on('error', (e) => { res.writeHead(502, { 'content-type': 'application/json' }); res.end(JSON.stringify({ ok: false, error: `QNX target unreachable: ${e.message}` })); });
+    up.on('error', (e) => {
+      if (res.headersSent || res.destroyed) return res.destroy();
+      res.writeHead(502, { 'content-type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: `QNX target unreachable: ${e.message}` }));
+    });
     req.pipe(up);
     return;
   }
