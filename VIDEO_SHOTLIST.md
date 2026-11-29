@@ -27,15 +27,13 @@ Once the dashboard reports a ready simulator, open a second terminal on the QEMU
 
 ```sh
 capture_dir=$(mktemp -d "./dosekeeper-recording.XXXXXX")
-curl --fail --silent --show-error --max-time 5 \\
-  http://127.0.0.1:8080/api/status --output "$capture_dir/before.json"
+curl --fail --silent --show-error --max-time 5 http://127.0.0.1:8080/api/status --output "$capture_dir/before.json"
 ```
 
 Immediately after filming the final simulated volume, with the same guest still running, save its final status and console log.
 
 ```sh
-curl --fail --silent --show-error --max-time 5 \\
-  http://127.0.0.1:8080/api/status --output "$capture_dir/after.json"
+curl --fail --silent --show-error --max-time 5 http://127.0.0.1:8080/api/status --output "$capture_dir/after.json"
 cp "${VM_DIR:-$HOME/dosekeeper-vm}/console.log" "$capture_dir/console.log"
 ```
 
