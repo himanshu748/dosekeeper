@@ -1,10 +1,10 @@
 # DoseKeeper
 
-**Kill the controller. The dose survives.**
+DoseKeeper is a QNX 8.0 simulation for exploring what happens when a controller exits, stops responding, or loses CPU time. The dashboard shows the simulated motor’s encoder, controller restarts and watchdog events during a run.
 
-DoseKeeper is a fault-tolerant infusion pump safety core for **QNX OS 8.0**. The dose controller runs as its own process behind a QNX resource manager (`/dev/pump`), a watchdog respawns it within milliseconds, CPU budgets keep its 100 Hz control loop on time under load, and a live web console lets you kill, freeze and starve it mid-infusion while it shows that the delivered volume stays exact and how long recovery took.
+In one documented four-vCPU QEMU/KVM run, the simulated controller restarted three times and the encoder ended at the requested 2,000,000 nL. [Inspect the original run notes and timing measurements](https://github.com/himanshu748/dosekeeper/blob/6206c753a2411ef1b85695964ac710c2a8596dac/docs/run.md#measured-on-qemukvm-4-vcpus).
 
-> A simulation built for the QNX Global Hackathon (Robotics & Medical). Not a medical device.
+> Software simulation for the QNX Global Hackathon, Robotics & Medical category.
 
 ## Review the recorded QNX run
 
@@ -12,10 +12,7 @@ Open `web/evidence.html` from a checkout to review the documented QNX 8.0
 run offline. The page needs no gateway, credentials or licence. It shows the
 recorded outcome and the timing limits of a four-vCPU QEMU/KVM guest.
 
-The [archived run notes](https://github.com/himanshu748/dosekeeper/blob/6206c753a2411ef1b85695964ac710c2a8596dac/docs/run.md#measured-on-qemukvm-4-vcpus)
-record 18 ms after controller exit, 63 ms after a hang, and a final
-simulated volume of 2,000,000 nL after three restarts. The notes are a written
-record of that run. Fresh target footage and raw capture files remain pending.
+The archived notes record 18 ms to recover after controller exit and 63 ms after a hang. These measurements come from one guest run. Fresh target footage and raw captures are still pending.
 
 On a host with GCC, `make -C qnx test` runs the portable parser, encoder,
 interlock and checkpoint tests. GitHub Actions runs the same host suite.
