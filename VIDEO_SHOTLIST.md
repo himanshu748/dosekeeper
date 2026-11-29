@@ -20,3 +20,23 @@ Target 2:30. Film the QNX 8.0 simulation using the actual console and keep the p
 | 1:50–2:30 | Let the simulated run complete and show the repository URL. | Terminal state, requested and delivered volume, event history. |
 
 If a metric differs from the earlier run notes, show what the target reports. After recording, save frames from the same take showing the QNX identity, controller recovery, the two load windows and final simulated volume. Upload the continuous take publicly to YouTube for Devpost.
+
+## Keep the recording evidence
+
+Once the dashboard reports a ready simulator, open a second terminal on the QEMU host. These commands read the existing gateway and leave the simulated workload under the operator's control. Keep this terminal open for both snapshots.
+
+```sh
+capture_dir=$(mktemp -d "./dosekeeper-recording.XXXXXX")
+curl --fail --silent --show-error --max-time 5 \\
+  http://127.0.0.1:8080/api/status --output "$capture_dir/before.json"
+```
+
+Immediately after filming the final simulated volume, with the same guest still running, save its final status and console log.
+
+```sh
+curl --fail --silent --show-error --max-time 5 \\
+  http://127.0.0.1:8080/api/status --output "$capture_dir/after.json"
+cp "${VM_DIR:-$HOME/dosekeeper-vm}/console.log" "$capture_dir/console.log"
+```
+
+Keep the two JSON files and console log with the video from that take. The snapshots establish the endpoints. Use the continuous footage and event history for events between them. Check for command errors before treating a capture as evidence.
