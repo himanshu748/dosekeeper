@@ -1,5 +1,9 @@
 # DoseKeeper
 
+A simulation of controller recovery and watchdog behavior on QNX.
+[Watch the Linux demo and archived QNX results](https://youtu.be/2tzDvbu4KrA).
+[Judge proof and limits](PROOF.md).
+
 DoseKeeper is a QNX 8.0 simulation for exploring what happens when a controller exits, stops responding, or loses CPU time. The dashboard shows the simulated motor’s encoder, controller restarts and watchdog events during a run.
 
 In one documented four-vCPU QEMU/KVM run, the simulated controller restarted three times and the encoder ended at the requested 2,000,000 nL. [Inspect the original run notes and timing measurements](https://github.com/himanshu748/dosekeeper/blob/6206c753a2411ef1b85695964ac710c2a8596dac/docs/run.md#measured-on-qemukvm-4-vcpus).
