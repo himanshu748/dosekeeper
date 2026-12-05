@@ -58,11 +58,11 @@ A real hardware target (GPIO-driven pump on a supported board), dose-rate profil
 
 `c` `qnx` `qnx-8.0` `rtos` `resource-manager` `watchdog` `qemu` `embedded` `posix` `nodejs`
 
-OpenAI Codex assisted with the reviewer evidence page and documentation checks.
+Devin AI assisted with implementation, tests, the dashboard and demo documentation. OpenAI Codex assisted with the judge walkthrough, documentation checks and demo preparation.
 
 ## Links
 
 - Repository: https://github.com/himanshu748/dosekeeper
 - Build/run evidence: https://github.com/himanshu748/dosekeeper/blob/main/docs/run.md
-- Devpost project: https://devpost.com/software/dosekeeper (draft)
-- Public video: pending a native recording and public YouTube upload. Use the [one-take shotlist](../VIDEO_SHOTLIST.md) to capture the QNX guest in under three minutes.
+- Devpost project: https://devpost.com/software/dosekeeper
+- Public video: https://www.youtube.com/watch?v=2tzDvbu4KrA (49 seconds)
