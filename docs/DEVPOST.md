@@ -1,6 +1,6 @@
 # DoseKeeper — Devpost submission draft
 
-**Tagline:** Kill the controller. The dose survives. A fault-tolerant infusion pump safety core on QNX 8.0.
+**Tagline:** Crash, freeze, or starve a simulated pump controller and compare how it recovers on QNX 8.0.
 
 **Category:** Robotics & Medical
 
@@ -8,7 +8,7 @@
 
 ## Inspiration
 
-Infusion pumps are the classic embedded-safety nightmare: a software crash mid-dose can injure a patient. Most hackathon demos dodge the crash. We wanted to walk straight into it — build a pump controller on a real microkernel RTOS and then kill it, freeze it and starve it live on camera while the dose keeps flowing exactly.
+What should a replacement controller trust after a crash? DoseKeeper uses a simulated pump to make that question observable: a shared checkpoint stores the prescription, and an independent simulated encoder measures how far the motor has moved. No pump hardware or medical safety claim is involved.
 
 ## What it does
 
