@@ -11,20 +11,19 @@ On QNX, almost everything you `open()` — serial ports, disks, the network stac
 | 5 | Accept `write()` and validate it | 5 min |
 | 6 | Build, run and poke it | 4 min |
 
-You need a Linux x86_64 host with KVM, and a free [QNX Everywhere](https://www.qnx.com/products/everywhere) licence for QNX SDP 8.0.
+You need a Linux x86_64 host with KVM and `qemu-system-x86_64`, and a free [QNX Everywhere](https://www.qnx.com/products/everywhere) licence for QNX SDP 8.0. The estimate assumes the SDP is already installed. No DoseKeeper image, services, or dashboard are required.
 
 ## 1. A QNX 8.0 target in QEMU (8 min)
 
-Install QNX SDP 8.0 with QNX Software Center, then in a terminal:
+Install the `com.qnx.qnx800` baseline with QNX Software Center. From the root of a DoseKeeper checkout, prepare a dedicated guest working directory:
 
 ```sh
 source ~/qnx800/qnxsdp-env.sh          # puts qcc, mkqnximage and the target sysroot on PATH
-mkdir -p ~/qnxvm && cd ~/qnxvm
-mkqnximage --type=qemu --arch=x86_64 --ssh-ident=none --build
-mkqnximage --run                       # boots QNX; log in as root
+TALLY_SRC="$PWD/qnx/tutorial/tally.c"
+mkdir -p ~/qnx-tally-vm && cd ~/qnx-tally-vm
 ```
 
-`mkqnximage` builds a bootable image (an IFS plus a filesystem) and runs it under QEMU. Leave it running in its own terminal. Find its IP with `ifconfig` on the target if you want to `scp` files over; DoseKeeper's `scripts/` do this for you.
+In step 6, `mkqnximage` builds a bootable QNX guest, installs `tally` in its filesystem, and launches QEMU. This path works without setting up guest networking or SSH.
 
 ## 2. What a resource manager is (3 min)
 
@@ -34,7 +33,7 @@ So a resource manager is a loop: receive a message, act on it, reply. The `resmg
 
 ## 3. Register a path (5 min)
 
-Create `tally.c` with the full source from [`qnx/tutorial/tally.c`](../qnx/tutorial/tally.c). The `main()` is the boilerplate every resource manager shares:
+Open the full source in [`qnx/tutorial/tally.c`](../qnx/tutorial/tally.c). The `main()` is the boilerplate every resource manager shares:
 
 ```c
 dispatch_t *dpp = dispatch_create();                  /* a channel + dispatch loop */
@@ -90,14 +89,18 @@ The data follows the message header, so you copy it out with `resmgr_msgget()` a
 ## 6. Build, run and poke it (4 min)
 
 ```sh
-qcc -Vgcc_ntox86_64 -Wall -o tally tally.c
-scp tally root@<target-ip>:/tmp/        # or copy it into the image with mkqnximage
+qcc -Vgcc_ntox86_64 -Wall -o tally "$TALLY_SRC"
+mkdir -p local/snippets
+printf '[perms=0755] tally=%s/tally\n' "$PWD" > local/snippets/system_files.custom
+mkqnximage --type=qemu --arch=x86_64 --ssh-ident=none --build
+mkqnximage --run
 ```
 
-On the target:
+In the QNX guest console (log in as root if prompted):
 
 ```sh
-/tmp/tally &
+uname -sr              # QNX 8.0.x
+/system/tally &
 echo 5 > /dev/tally
 echo 7 > /dev/tally
 cat /dev/tally          # total 12 (2 writes)

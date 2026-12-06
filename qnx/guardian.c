@@ -1,11 +1,13 @@
 /* Watchdog: spawns pumpd, restarts it the moment it dies, and kills it if its
  * heartbeat pulses stop for HB_TIMEOUT_NS (a hung controller is a dead controller). */
 #include "common.h"
+#include "spawn_retry.h"
 #include <errno.h>
 #include <pthread.h>
 #include <signal.h>
 #include <spawn.h>
 #include <stdio.h>
+#include <string.h>
 #include <sys/dispatch.h>
 #include <sys/iomsg.h>
 #include <sys/neutrino.h>
@@ -17,14 +19,21 @@ static struct shared *sh;
 static const char *path;
 static pthread_mutex_t mu = PTHREAD_MUTEX_INITIALIZER;
 static pid_t child = -1;
-static uint64_t started, last_hb;
+static uint64_t started, last_hb, retry_at;
 static int hang_killed;
 
 static void spawn_pumpd(void)
 {
     char *argv[] = { (char *)path, NULL };
     pid_t pid;
-    if (posix_spawn(&pid, path, NULL, NULL, argv, environ) != 0) { child = -1; return; }
+    int err = posix_spawn(&pid, path, NULL, NULL, argv, environ);
+    if (err != 0) {
+        child = -1;
+        sh->pumpd_pid = -1;
+        retry_at = now_ns() + SPAWN_RETRY_NS;
+        fprintf(stderr, "guardian: cannot spawn %s: %s\n", path, strerror(err));
+        return;
+    }
     child = pid;
     sh->pumpd_pid = pid;
     started = last_hb = now_ns();
@@ -83,7 +92,9 @@ int main(int argc, char **argv)
         if (msg.p.code == PULSE_HB) {
             last_hb = t;
         } else if (msg.p.code == PULSE_TICK) {
-            if (child > 0 && !hang_killed && t - started > START_GRACE_NS && t - last_hb > HB_TIMEOUT_NS) {
+            if (spawn_retry_due(child, retry_at, t)) {
+                spawn_pumpd();
+            } else if (child > 0 && !hang_killed && t - started > START_GRACE_NS && t - last_hb > HB_TIMEOUT_NS) {
                 sh->death_ns = t;
                 ev_push(sh, EV_HUNG, (int64_t)(t - last_hb) / 1000000, child);
                 kill(child, SIGKILL);

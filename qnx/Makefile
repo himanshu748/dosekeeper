@@ -14,6 +14,8 @@ $(OUT)/%: %.c common.c dose.c common.h dose.h | $(OUT)
 
 LDLIBS_gateway := -lsocket
 
+$(OUT)/guardian: spawn_retry.h
+
 $(OUT):
 	mkdir -p $@
 
