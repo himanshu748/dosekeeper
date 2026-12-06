@@ -49,6 +49,10 @@ h3 small{text-transform:none;letter-spacing:0;font-weight:400;opacity:.7;margin-
 .card .num{font:600 13px var(--mono);color:var(--teal)}
 .card h3{font-size:21px;text-transform:none;letter-spacing:-.02em;color:var(--text);margin:14px 0 10px}
 .card p{color:var(--muted);margin:0;font-size:15px}
+.evidence-case summary{cursor:pointer;font-size:18px}
+.evidence-case summary strong{color:var(--teal)}
+.evidence-case p{margin-top:12px}
+.evidence-context{margin-top:44px}
 .console{max-width:1440px}
 .console-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
 .conn{display:flex;gap:10px;align-items:center;font:500 13px var(--mono);color:var(--muted);border:1px solid var(--line);padding:8px 14px;border-radius:99px}

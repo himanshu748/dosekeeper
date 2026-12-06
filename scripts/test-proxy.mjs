@@ -81,6 +81,16 @@ test('proxy isolates upstream failures and continues serving the dashboard', { t
   }
 
   await assertHealthy();
+  const evidence = await request(port, '/evidence.html');
+  assert.equal(evidence.status, 200);
+  assert.match(evidence.body, /archived written notes, not a live replay/);
+  for (const doc of ['README.md', 'PROOF.md']) {
+    assert.ok(evidence.body.includes(`href="https://github.com/himanshu748/dosekeeper/blob/main/${doc}"`));
+  }
+  assert.deepEqual([...evidence.body.matchAll(/<summary>([^<]+) · <strong>(\d+ ms)<\/strong><\/summary>/g)]
+    .map(([, fault, time]) => [fault, time]), [
+    ['Controller exit', '18 ms'], ['Controller hang', '63 ms'], ['CPU starvation', '12 ms'],
+  ]);
   await t.test('a timeout after response headers aborts only that response', async () => {
     await assert.rejects(request(port, '/api/stall-after-headers'), { code: 'ECONNRESET' });
     await assertHealthy();

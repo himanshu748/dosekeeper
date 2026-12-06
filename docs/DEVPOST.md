@@ -1,12 +1,14 @@
 # DoseKeeper — Devpost submission draft
 
-**Tagline:** Kill the controller. The dose survives. A fault-tolerant infusion pump safety core on QNX 8.0.
+**Tagline:** Crash, freeze, or starve a simulated pump controller and compare how it recovers on QNX 8.0.
 
 **Category:** Robotics & Medical
 
+**Bonus prize focus:** Best Codelab / Tutorial. [Your first QNX resource manager in 30 minutes](https://github.com/himanshu748/dosekeeper/blob/main/docs/tutorial-first-resource-manager.md) teaches how to build, boot, and exercise the standalone `/dev/tally` device on a QNX 8.0 QEMU guest. Use that URL in the designated Devpost codelab field.
+
 ## Inspiration
 
-Infusion pumps are the classic embedded-safety nightmare: a software crash mid-dose can injure a patient. Most hackathon demos dodge the crash. We wanted to walk straight into it — build a pump controller on a real microkernel RTOS and then kill it, freeze it and starve it live on camera while the dose keeps flowing exactly.
+What should a replacement controller trust after a crash? DoseKeeper uses a simulated pump to make that question observable: a shared checkpoint stores the prescription, and an independent simulated encoder measures how far the motor has moved. No pump hardware or medical safety claim is involved.
 
 ## What it does
 
@@ -20,12 +22,14 @@ DoseKeeper runs a simulated infusion pump as five separate QNX 8.0 processes, ea
 
 From the web console you can kill the controller (`SIGKILL`), freeze it (`SIGSTOP`), or flood every CPU with rogue or budgeted load — mid-infusion — and watch what the system does:
 
-- **Kill:** the guardian respawns the controller in milliseconds; the new process reloads the prescription checkpoint and reads delivered volume back from the motor encoder. 0 nL lost or repeated.
-- **Freeze:** heartbeats stop, and the hang is detected and recovered before the motor's hardware watchdog fires.
-- **Rogue load:** the controller is starved, deadlines are missed, the hardware watchdog stops the pump — the infusion falls behind, but never overdoses.
+- **Kill:** the guardian respawns the controller; the new process reloads the prescription checkpoint and reads delivered volume back from the simulated motor encoder.
+- **Freeze:** heartbeats stop and the supervisor replaces the stalled controller. Compare the recorded recovery interval with the simulated motor watchdog timeout.
+- **Rogue load:** the controller can be starved; a simulated motor watchdog stops motion when commands stop, while the position interlock caps encoder advancement. This is not medical-device safety evidence.
 - **Budgeted load:** the same load generator runs under a sporadic CPU budget. The console shows recent tick lateness, deadline events, and miss counts for the current controller generation.
 
 ## How we built it
+
+During the November 2–December 15, 2026 submission period, the [November 25 implementation](https://github.com/himanshu748/dosekeeper/commit/c1c64aa) added the five QNX processes, dashboard, portable tests, and `/dev/tally` tutorial.
 
 QNX 8.0 (QNX Everywhere SDP) on QEMU/KVM. The controller uses `resmgr_attach()` and the `iofunc_*` layer to serve `/dev/pump`; processes communicate with `MsgSend()`/`MsgReceive()`/`MsgReply()` and timer pulses; the watchdog uses `posix_spawn()` and `waitpid()`; CPU control uses FIFO priorities 50–62 and `SCHED_SPORADIC` budgets. The dashboard is a small static web app proxied to the gateway process. Build and run instructions, including the exact SDP baseline and QEMU invocation, are in `docs/run.md`.
 
@@ -39,6 +43,15 @@ Previously documented in the [QEMU/KVM run notes](run.md#measured-on-qemukvm-4-v
 - Infusion completed at exactly **2,000,000 nL** delivered
 
 During the budgeted-load window the notes report about 1 ms of worst lateness per second and one 7 ms late tick when the load process started. The notes also describe idle QEMU scheduling noise. `web/evidence.html` presents the historical measurements as a read-only page. Portable host tests verify the command parser, simulated encoder, position interlock, and checkpoint logic.
+
+## Judge evidence
+
+| [Equally weighted criterion](https://qnx.devpost.com/rules) | What to review |
+| --- | --- |
+| Technological Implementation | [`pumpd.c`](../qnx/pumpd.c) publishes a resource manager and sends motor commands; [`guardian.c`](../qnx/guardian.c) uses pulse-based heartbeats to supervise it. See the four-vCPU [archived run notes](https://github.com/himanshu748/dosekeeper/blob/6206c753a2411ef1b85695964ac710c2a8596dac/docs/run.md#measured-on-qemukvm-4-vcpus). |
+| Design | The dashboard exposes fault controls, encoder progress, and recovery events. Open [`web/evidence.html`](../web/evidence.html) from a checkout for a guest-free walkthrough of the recorded cases. |
+| Potential Impact | Embedded and robotics teams can use the simulation to teach controller recovery and compare best-effort CPU load with a QNX sporadic budget, without connecting to equipment. No clinical or physical validation is claimed. |
+| Innovation & AI Creativity | Separating prescription checkpoints from the simulated motor encoder lets a replacement controller recover without estimating prior motion from process uptime. AI assisted development; the simulator does not run an AI feature. |
 
 ## Challenges we ran into
 

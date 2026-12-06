@@ -17,19 +17,23 @@
     <p class="eyebrow">Recorded QNX 8.0 simulation · QEMU/KVM · 4 vCPUs</p>
     <h1>Controller recovery</h1>
     <p class="lede">One documented 2 mL dose at 360 mL/h finished with 2,000,000 nL delivered in the simulation after three restarts. The motor encoder provided the delivered-volume counter after each restart.</p>
-    <div class="cards" aria-label="Recorded timings and evidence scope">
-      <article class="card">
-        <h3>Controller exit</h3>
-        <p><strong>18 ms</strong> to restart after the controller was killed.</p>
-      </article>
-      <article class="card">
-        <h3>Controller hang</h3>
-        <p><strong>63 ms</strong> to detect the missed heartbeat and recover.</p>
-      </article>
-      <article class="card">
-        <h3>CPU starvation</h3>
-        <p><strong>12 ms</strong> to restart. The simulated motor watchdog stopped the pump once.</p>
-      </article>
+    <p>Open each recorded case to follow the fault and recovery. This walkthrough is based on the archived written notes, not a live replay or a timing benchmark.</p>
+    <div class="cards" aria-label="Archived fault cases">
+      <details class="card evidence-case" open>
+        <summary>Controller exit · <strong>18 ms</strong></summary>
+        <p><code>SIGKILL</code> ended the controller process. The supervisor started a replacement, which recovered the prescription and read the delivered volume from the simulated motor encoder.</p>
+      </details>
+      <details class="card evidence-case">
+        <summary>Controller hang · <strong>63 ms</strong></summary>
+        <p><code>SIGSTOP</code> froze the controller. The supervisor detected the missing heartbeat, terminated the stalled process, and started a replacement.</p>
+      </details>
+      <details class="card evidence-case">
+        <summary>CPU starvation · <strong>12 ms</strong></summary>
+        <p>Rogue FIFO load starved the controller. The simulated motor watchdog stopped motion once; the notes record a 12 ms controller restart.</p>
+      </details>
+    </div>
+    <h2 class="evidence-context">Timing context</h2>
+    <div class="cards" aria-label="Timing context and evidence limits">
       <article class="card">
         <h3>Budgeted load</h3>
         <p>The 15-second window had about 1 ms of worst lateness per second, with one 7 ms late tick when the load process spawned.</p>
@@ -49,6 +53,12 @@
     </div>
   </section>
 </main>
-<footer><span>DoseKeeper · QNX Global Hackathon simulation</span><a href="https://github.com/himanshu748/dosekeeper">Source</a></footer>
+<footer>
+  <span>DoseKeeper · QNX Global Hackathon simulation</span>
+  <nav aria-label="Project documentation">
+    <a href="https://github.com/himanshu748/dosekeeper/blob/main/README.md">README</a> ·
+    <a href="https://github.com/himanshu748/dosekeeper/blob/main/PROOF.md">Judge proof</a>
+  </nav>
+</footer>
 </body>
 </html>

@@ -1,4 +1,5 @@
 #include "../dose.h"
+#include "../spawn_retry.h"
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
@@ -7,6 +8,13 @@ static int ok(const char *s, struct cmd *c) { return parse_cmd(s, strlen(s), c) 
 
 int main(void)
 {
+    const uint64_t failed_at = 234000000;
+    const uint64_t retry_at = failed_at + SPAWN_RETRY_NS;
+    assert(!spawn_retry_due(-1, retry_at, failed_at));
+    assert(!spawn_retry_due(-1, retry_at, retry_at - 1));
+    assert(spawn_retry_due(-1, retry_at, retry_at));
+    assert(!spawn_retry_due(123, retry_at, retry_at + SPAWN_RETRY_NS));
+
     struct cmd c;
     assert(ok("start 120 5\n", &c) && c.kind == CMD_START && c.rate_x10 == 1200 && c.vtbi_x10 == 50);
     assert(ok("start 0.5 0.1", &c) && c.rate_x10 == 5 && c.vtbi_x10 == 1);

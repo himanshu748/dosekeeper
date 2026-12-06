@@ -1,36 +1,45 @@
 # DoseKeeper
 
-A simulation of controller recovery and watchdog behavior on QNX.
-[Watch the Linux demo and archived QNX results](https://youtu.be/2tzDvbu4KrA).
-[Judge proof and limits](PROOF.md).
+DoseKeeper is a QNX 8.0 simulation of what happens when a controller crashes, hangs, or loses CPU time. Native message passing, heartbeat pulses, and sporadic scheduling let you compare how the controller, supervisor, and simulated motor behave under the same fault.
 
-DoseKeeper is a QNX 8.0 simulation for exploring what happens when a controller exits, stops responding, or loses CPU time. The dashboard shows the simulated motor’s encoder, controller restarts and watchdog events during a run.
+[Recorded QNX walkthrough](docs/recovery-walkthrough.md) · [Linux demo and archived QNX results (0:49)](https://youtu.be/2tzDvbu4KrA) · [Judge proof and limits](PROOF.md) · [Devpost](https://devpost.com/software/dosekeeper)
 
-In one documented four-vCPU QEMU/KVM run, the simulated controller restarted three times and the encoder ended at the requested 2,000,000 nL. [Inspect the original run notes and timing measurements](https://github.com/himanshu748/dosekeeper/blob/6206c753a2411ef1b85695964ac710c2a8596dac/docs/run.md#measured-on-qemukvm-4-vcpus).
+## Verify in three steps
+
+1. [Review the archived QNX results](docs/recovery-walkthrough.md): one four-vCPU QEMU/KVM run recorded three controller restarts and finished at the requested 2,000,000 nL.
+2. [Run the portable tests](#quick-host-verification-no-qnx-sdk-needed) for the parser, simulated encoder, position interlock, and checkpoint recovery.
+3. [Boot the QNX 8.0 simulator](docs/run.md) to inject faults in the live dashboard and inspect the encoder, restarts, and watchdog events yourself.
 
 > Software simulation for the QNX Global Hackathon, Robotics & Medical category.
 
 ## Review the recorded QNX run
 
-[Follow a controller restart in your browser](docs/recovery-walkthrough.md) to see the supervisor’s two recovery paths and check the measured outcomes against their source. For offline review, open `web/evidence.html` in a checkout.
+[Follow a controller restart on GitHub](docs/recovery-walkthrough.md) to see the supervisor’s two recovery paths and check the measured outcomes against their source. For the interactive offline version, open `web/evidence.html` in a browser from a checkout.
 
 The archived notes record 18 ms to recover after controller exit and 63 ms after a hang. These measurements come from one guest run.
 
-On a host with GCC, `make -C qnx test` runs the portable parser, encoder,
-interlock and checkpoint tests. GitHub Actions runs the same host suite.
 For a native recording, use the [QNX setup](docs/run.md) and
 [one-take shotlist](VIDEO_SHOTLIST.md).
 
-[QNX Hackathon submission](https://devpost.com/software/dosekeeper) ·
-[49-second demo](https://www.youtube.com/watch?v=2tzDvbu4KrA). The video runs the portable checkpoint code on Linux, then shows measurements from the earlier QNX 8.0 guest run. It does not show a fresh guest run.
+The video runs the portable checkpoint code on Linux, then shows measurements from the earlier QNX 8.0 guest run. It does not show a fresh guest run.
+
+## Quick host verification (no QNX SDK needed)
+
+From the repository root, with GNU Make and GCC:
+
+```sh
+make -C qnx test
+```
+
+Expect `dose tests passed`. Open `web/evidence.html` directly from the checkout to browse the archived cases without an API or QNX guest. With Bash, curl, and Node.js 18+, run `node --test scripts/test-*.mjs` to check the proxy, evidence page, and guest-readiness handling with test doubles.
 
 ## What it shows
 
 | You do this in the console | QNX does this | You see |
 |---|---|---|
-| **Kill controller** (`SIGKILL pumpd`) | `guardian` gets `waitpid()`, respawns `pumpd`; the new process reloads the prescription checkpoint and reads the delivered volume back from the motor encoder | Recovery in milliseconds, 0 nL lost or repeated, motor never stopped |
-| **Freeze controller** (`SIGSTOP pumpd`) | Heartbeat pulses stop; after 40 ms `guardian` kills and respawns it | Hang detected and recovered before the motor's 100 ms hardware watchdog fires |
-| **Rogue CPU load** (FIFO priority 60 on every CPU) | The controller (priority 50) is starved; the motor's hardware watchdog stops the pump | Deadline misses, a watchdog trip, the infusion falling behind — but never an overdose |
+| **Kill controller** (`SIGKILL pumpd`) | `guardian` reaps and respawns `pumpd`; the new process reloads the prescription checkpoint and reads the simulated motor encoder | Compare the recovery time and delivered-volume counter across the restart |
+| **Freeze controller** (`SIGSTOP pumpd`) | Once past startup grace, `guardian` kills and respawns a controller silent for more than the 40 ms heartbeat timeout | Compare the reported recovery time with the simulated motor’s 100 ms command timeout |
+| **Rogue CPU load** (FIFO priority 60 on every CPU) | The controller (priority 50) can be starved; if commands stop for 100 ms, the simulated motor watchdog stops motion | Inspect deadline misses, simulated watchdog trips, and lag versus the requested dose |
 | **Budgeted CPU load** (same load under `SCHED_SPORADIC`, 2 ms / 10 ms) | The scheduler drops the load below the controller once its budget is spent | Compare recent tick lateness and additional deadline misses against the rogue window |
 
 ## Architecture
@@ -45,16 +54,16 @@ Five processes, each in its own address space:
 | `loadgen` | CPU hog, rogue or budgeted | FIFO 60 or SPORADIC 60→8 | `SCHED_SPORADIC` budgets |
 | `gateway` | HTTP/JSON API for the dashboard; talks to the controller only through `/dev/pump` | FIFO 10 | POSIX sockets, signals for fault injection |
 
-Why the dose is safe across a crash:
+How the simulation limits motion across a controller crash:
 
 1. **The controller holds no dose state in RAM.** Delivered volume = motor encoder − encoder value at start. The prescription (rate, volume, start position) is checkpointed in shared memory, double-buffered and CRC-32 protected, so a crash mid-write falls back to the previous slot.
-2. **The motor refuses to overshoot.** Every command carries the absolute stop position; the motor stops exactly there even if the controller is dead.
-3. **The motor stops itself** if it is not commanded for 100 ms, so a starved or dead controller can only ever under-deliver, never over-deliver.
+2. **The simulated interlock caps encoder position.** Every command carries an absolute stop position; the simulated motor clamps advancement to that position.
+3. **The simulated motor watchdog stops motion** after 100 ms without a command. The interlock and watchdog model software behavior; they do not verify physical delivery accuracy, medical safety, or behavior outside the tested faults.
 4. **Input is validated at the trust boundary.** `/dev/pump` rejects rates above 999.9 mL/h, volumes above 1000 mL and anything malformed with `EINVAL`.
 
 ## Build and run
 
-Requirements: Linux x86_64 host with KVM, **QNX SDP 8.0** (free [QNX Everywhere](https://www.qnx.com/products/everywhere) licence), Node.js 18+.
+Requirements: Linux x86_64 host with KVM, **QNX SDP 8.0** (free [QNX Everywhere](https://www.qnx.com/products/everywhere) licence), `make`, `qemu-system-x86_64`, `curl`, and Node.js 18+.
 
 ```sh
 source ~/qnx800/qnxsdp-env.sh
@@ -74,7 +83,7 @@ echo "start 2000 6" > /dev/pump  # rejected: Invalid argument
 
 ## Codelab
 
-[Your first QNX resource manager in 30 minutes](docs/tutorial-first-resource-manager.md) — build `/dev/tally`, the same pattern `/dev/pump` uses.
+[Your first QNX resource manager in 30 minutes](docs/tutorial-first-resource-manager.md) — the **Best Codelab / Tutorial** entry. Build and test a standalone `/dev/tally` device on QNX 8.0 using the same resource-manager pattern as `/dev/pump`.
 
 ## Licence
 
