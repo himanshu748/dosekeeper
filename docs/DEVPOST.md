@@ -44,6 +44,10 @@ Previously documented in the [QEMU/KVM run notes](run.md#measured-on-qemukvm-4-v
 
 During the budgeted-load window the notes report about 1 ms of worst lateness per second and one 7 ms late tick when the load process started. The notes also describe idle QEMU scheduling noise. `web/evidence.html` presents the historical measurements as a read-only page. Portable host tests verify the command parser, simulated encoder, position interlock, and checkpoint logic.
 
+## Evidence status
+
+The measurements above come from one earlier QNX 8.0 guest run and exist only as written notes. The guardian spawn-retry fix (commit 195bf08) landed after that run and is covered by host tests, not a QNX run. `scripts/capture-run.sh` saves raw `/api/status` snapshots, a timeline and the guest serial log from a fresh run.
+
 ## Judge evidence
 
 | [Equally weighted criterion](https://qnx.devpost.com/rules) | What to review |

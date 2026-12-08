@@ -1,0 +1,1 @@
+Infusion-pump controller simulation on QNX 8.0: resource-manager controller, watchdog restart from checkpoint, SCHED_SPORADIC CPU budgets and a fault-injection console. Teaching simulation, not a medical device.
