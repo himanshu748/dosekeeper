@@ -57,4 +57,4 @@ One 2 mL dose at 360 mL/h, with a kill, a hang and a rogue load during it:
 | `SIGSTOP` pumpd (heartbeat timeout 40 ms) | 63 ms | same |
 | Rogue FIFO 60 load starves pumpd | 12 ms; motor watchdog tripped once | same |
 
-The dose finished at exactly 2,000,000 nL after three restarts. Under the 15 s budgeted load the controller's worst lateness stayed about 1 ms per second, with one 7 ms tick at the moment the load process spawned. QEMU itself adds a 5 ms late tick every few seconds even at idle, so treat deadline counts as indicative, not as hardware numbers.
+The dose finished at exactly 2,000,000 nL after three restarts. Under the 15 s budgeted load the controller's worst lateness stayed about 1 ms per second, with one 7 ms tick at the moment the load process spawned. QEMU itself adds a 5 ms late tick every few seconds even at idle, so treat deadline counts as indicative, not as hardware numbers. A later software-emulation run (2026-12-08, no KVM) did not reproduce the lateness figure; see [evidence/2026-12-08](../evidence/2026-12-08/README.md).

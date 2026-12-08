@@ -46,7 +46,7 @@ During the budgeted-load window the notes report about 1 ms of worst lateness pe
 
 ## Evidence status
 
-The measurements above come from one earlier QNX 8.0 guest run and exist only as written notes. The guardian spawn-retry fix (commit 195bf08) landed after that run and is covered by host tests, not a QNX run. `scripts/capture-run.sh` saves raw `/api/status` snapshots, a timeline and the guest serial log from a fresh run.
+The measurements above come from one earlier QNX 8.0 guest run and exist only as written notes. The guardian spawn-retry fix (commit 195bf08) landed after that run; a fresh live QNX 8.0 run on 2026-12-08 (QEMU software emulation, no KVM) finished one 2 mL dose at exactly 2,000,000 nL after five restarts, with raw files in `evidence/2026-12-08/`. That run did not reproduce the earlier budgeted-load lateness figure. `scripts/capture-run.sh` saves raw `/api/status` snapshots, a timeline and the guest serial log from a fresh run.
 
 ## Judge evidence
 

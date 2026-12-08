@@ -1,0 +1,12 @@
+2026-12-08T05:21:45Z	01-before.json
+2026-12-08T05:21:45Z	POST start?rate=360&vtbi=2
+2026-12-08T05:21:49Z	02-running.json
+2026-12-08T05:21:49Z	POST fault/kill
+2026-12-08T05:21:51Z	03-after-kill.json
+2026-12-08T05:21:51Z	POST fault/hang
+2026-12-08T05:21:53Z	04-after-hang.json
+2026-12-08T05:21:53Z	POST load?mode=rogue
+2026-12-08T05:21:57Z	05-after-rogue.json
+2026-12-08T05:21:57Z	POST load?mode=budgeted
+2026-12-08T05:22:13Z	06-after-budgeted.json
+2026-12-08T05:22:13Z	07-final.json
