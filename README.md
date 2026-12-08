@@ -23,6 +23,23 @@ For a native recording, use the [QNX setup](docs/run.md) and
 
 The video runs the portable checkpoint code on Linux, then shows measurements from the earlier QNX 8.0 guest run. It does not show a fresh guest run.
 
+## Evidence status
+
+| Item | Status |
+|---|---|
+| QNX 8.0 build and fault run | One earlier QEMU/KVM guest run, recorded as written notes in [docs/run.md](docs/run.md#measured-on-qemukvm-4-vcpus) (first recorded in PR #1, commit c1c64aa). No raw logs from that run are in the repository. |
+| Code changed since that run | Yes: the guardian's spawn-retry fix (commit 195bf08, 2026-12-06) is covered by host tests but has not been run on a QNX guest. |
+| Demo video | Shows the portable code on Linux plus the archived QNX numbers; it does not show a live QNX guest. A one-take live recording plan is in [VIDEO_SHOTLIST.md](VIDEO_SHOTLIST.md). |
+| `/dev/tally` codelab | Written against the QNX resource-manager API; its latest revision has not been run on a QNX guest. |
+
+To produce fresh raw evidence on a QNX 8.0 guest, start it with `scripts/run.sh` and, from a second terminal, run:
+
+```sh
+scripts/capture-run.sh evidence/$(date +%F)
+```
+
+The script drives start, kill, hang, rogue load and budgeted load through the gateway, saves every `/api/status` response verbatim with a timeline, copies the guest serial log, and records the host and QEMU versions. It refuses to run unless the gateway reports `sysname` `QNX`, and it never overwrites an existing directory.
+
 ## Quick host verification (no QNX SDK needed)
 
 From the repository root, with GNU Make and GCC:
@@ -31,7 +48,7 @@ From the repository root, with GNU Make and GCC:
 make -C qnx test
 ```
 
-Expect `dose tests passed`. Open `web/evidence.html` directly from the checkout to browse the archived cases without an API or QNX guest. With Bash, curl, and Node.js 18+, run `node --test scripts/test-*.mjs` to check the proxy, evidence page, and guest-readiness handling with test doubles.
+Expect `dose tests passed`. Open `web/evidence.html` directly from the checkout to browse the archived cases without an API or QNX guest. With Bash, curl, and Node.js 18+, run `node --test scripts/test-*.mjs` to check the proxy, evidence page, guest-readiness handling and the evidence-capture script with test doubles.
 
 ## What it shows
 
@@ -84,6 +101,10 @@ echo "start 2000 6" > /dev/pump  # rejected: Invalid argument
 ## Codelab
 
 [Your first QNX resource manager in 30 minutes](docs/tutorial-first-resource-manager.md) — the **Best Codelab / Tutorial** entry. Build and test a standalone `/dev/tally` device on QNX 8.0 using the same resource-manager pattern as `/dev/pump`.
+
+## AI assistance
+
+Devin (Cognition) sessions wrote much of the implementation, tests, dashboard and demo documentation (`devin/*` branches in the history), and OpenAI Codex assisted with the judge walkthrough, documentation checks and demo preparation. All changes were reviewed and merged by the author. The simulator does not run AI.
 
 ## Licence
 

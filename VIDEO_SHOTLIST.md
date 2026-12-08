@@ -2,6 +2,26 @@
 
 Target 2:30. Film the QNX 8.0 simulation using the actual console and keep the published video under three minutes.
 
+## Rules this recording must meet (QNX Global Hackathon)
+
+- [ ] Under 3:00 total. Judges are not required to watch past three minutes.
+- [ ] Shows DoseKeeper **running on the QNX 8.0 guest**, not the Linux host build. Show `uname -a` in the guest serial console or the dashboard's OS line on screen.
+- [ ] Public on YouTube, with that link pasted in the Devpost video field.
+- [ ] No copyrighted music and no third-party logos or trademarks other than QNX. Silent or your own voice-over is fine.
+- [ ] Say or show only numbers that appear on screen in this take. If they differ from the archived notes, the new numbers are the ones to use.
+
+## Easiest path: let the capture script drive the faults
+
+Start the guest with `scripts/run.sh`, open the dashboard at http://localhost:3000, start screen recording, then in a second terminal run:
+
+```sh
+scripts/capture-run.sh evidence/$(date +%F)
+```
+
+It starts a 2 mL dose at 360 mL/h, then kills the controller, freezes it, applies 3 s of rogue load and 15 s of budgeted load, and waits for the dose to finish, so the whole take is roughly 1:30 to 2:30. Keep the dashboard in frame throughout, then show the terminal summary and the repository URL. Commit the saved `evidence/<date>/` folder with the video link.
+
+If you prefer to click the dashboard buttons yourself, follow the manual plan below instead.
+
 ## Set up
 
 1. Follow [the build and run instructions](docs/run.md#1-install-sdp-80) on a Linux x86-64 host with QNX SDP 8.0, QEMU/KVM and Node.js. Open the target console and confirm it shows the QNX version reported by the gateway.
