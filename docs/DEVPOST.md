@@ -31,7 +31,7 @@ From the web console you can kill the controller (`SIGKILL`), freeze it (`SIGSTO
 
 During the November 2–December 15, 2026 submission period, the [November 25 implementation](https://github.com/himanshu748/dosekeeper/commit/c1c64aa) added the five QNX processes, dashboard, portable tests, and `/dev/tally` tutorial.
 
-QNX 8.0 (QNX Everywhere SDP) on QEMU/KVM. The controller uses `resmgr_attach()` and the `iofunc_*` layer to serve `/dev/pump`; processes communicate with `MsgSend()`/`MsgReceive()`/`MsgReply()` and timer pulses; the watchdog uses `posix_spawn()` and `waitpid()`; CPU control uses FIFO priorities 50–62 and `SCHED_SPORADIC` budgets. The dashboard is a small static web app proxied to the gateway process. Build and run instructions, including the exact SDP baseline and QEMU invocation, are in `docs/run.md`.
+QNX 8.0 (QNX Everywhere SDP) on QEMU x86_64 (KVM when available, software emulation otherwise). The controller uses `resmgr_attach()` and the `iofunc_*` layer to serve `/dev/pump`; processes communicate with `MsgSend()`/`MsgReceive()`/`MsgReply()` and timer pulses; the watchdog uses `posix_spawn()` and `waitpid()`; CPU control uses FIFO priorities 50–62 and `SCHED_SPORADIC` budgets. The dashboard is a small static web app proxied to the gateway process. Build and run instructions, including the exact SDP baseline and QEMU invocation, are in `docs/run.md`.
 
 ## Evidence it really runs on QNX
 
@@ -65,7 +65,7 @@ The measurements above come from one earlier QNX 8.0 guest run and exist only as
 
 ## Accomplishments we're proud of
 
-The recorded simulation finished at its configured volume after three controller restarts. The target console exposes the recovery intervals and motor watchdog events for that workload.
+Both recorded QNX 8.0 runs finished at exactly the configured volume (2,000,000 nL): the earlier QEMU/KVM run after three controller restarts, and the 2026-12-08 live run under software emulation after five (kill, hang, rogue load and two hang detections during budgeted load). The target console exposes the recovery intervals and motor watchdog events for that workload.
 
 ## What's next for DoseKeeper
 
@@ -82,4 +82,5 @@ Devin AI assisted with implementation, tests, the dashboard and demo documentati
 - Repository: https://github.com/himanshu748/dosekeeper
 - Build/run evidence: https://github.com/himanshu748/dosekeeper/blob/main/docs/run.md
 - Devpost project: https://devpost.com/software/dosekeeper
-- Public video: https://www.youtube.com/watch?v=2tzDvbu4KrA (49 seconds)
+- Public video: https://www.youtube.com/watch?v=2tzDvbu4KrA (49 seconds, Linux build plus archived QNX numbers)
+- Live QNX demo cut (1:58, built by `scripts/demo-video/build.sh` from the 2026-12-08 guest recording): [`docs/media/dosekeeper-qnx-demo.mp4`](https://github.com/himanshu748/dosekeeper/blob/main/docs/media/dosekeeper-qnx-demo.mp4). Once it is on YouTube, use that link in the Devpost video field.
