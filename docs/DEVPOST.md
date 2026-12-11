@@ -82,5 +82,6 @@ Devin AI assisted with implementation, tests, the dashboard and demo documentati
 - Repository: https://github.com/himanshu748/dosekeeper
 - Build/run evidence: https://github.com/himanshu748/dosekeeper/blob/main/docs/run.md
 - Devpost project: https://devpost.com/software/dosekeeper
-- Public video: https://www.youtube.com/watch?v=2tzDvbu4KrA (49 seconds, Linux build plus archived QNX numbers)
-- Live QNX demo cut (1:58, built by `scripts/demo-video/build.sh` from the 2026-12-08 guest recording): [`docs/media/dosekeeper-qnx-demo.mp4`](https://github.com/himanshu748/dosekeeper/blob/main/docs/media/dosekeeper-qnx-demo.mp4). Once it is on YouTube, use that link in the Devpost video field.
+- Public video (Devpost video field): https://youtu.be/34miCDZIfZU (1:58, live QNX 8.0 guest run, 2026-12-08)
+- Earlier video: https://www.youtube.com/watch?v=2tzDvbu4KrA (49 seconds, Linux build plus archived QNX numbers)
+- Live QNX demo cut (1:58, built by `scripts/demo-video/build.sh` from the 2026-12-08 guest recording): [`docs/media/dosekeeper-qnx-demo.mp4`](https://github.com/himanshu748/dosekeeper/blob/main/docs/media/dosekeeper-qnx-demo.mp4); it is the YouTube video above.
