@@ -104,13 +104,16 @@ uname -sr              # QNX 8.0.x
 echo 5 > /dev/tally
 echo 7 > /dev/tally
 cat /dev/tally          # total 12 (2 writes)
-echo banana > /dev/tally  # write error: Invalid argument
+echo banana > /dev/tally; echo $?   # 1: rejected (ksh's echo prints no message)
+printf "banana\n" > /dev/tally      # printf: write: Invalid argument
 ls -l /dev/tally        # crw-rw-rw-  ... /dev/tally
 pidin -p tally          # it is just a process
 slay tally; cat /dev/tally   # No such file or directory: the path went with it
 ```
 
 That last line is the point: the device is a process. Kill it and the path disappears; start it again and it comes back.
+
+The `uname`, write, read, bad-write and `slay` steps were run on a QNX 8.0.0 guest in QEMU on 11 Dec 2026; the full serial console is in [`qnx/tutorial/tally-qnx-run.log`](../qnx/tutorial/tally-qnx-run.log).
 
 ## Where to go next
 
