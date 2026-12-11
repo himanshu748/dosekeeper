@@ -1,0 +1,62 @@
+QEMU Command: qemu-system-x86_64 -smp 2 --enable-kvm --cpu host -m 1G -drive file=output/disk-qemu.vmdk,if=ide,id=drv0 -netdev bridge,br=br0,id=net0 -device virtio-net-pci,netdev=net0,mac=52:54:00:d2:6b:b7 -pidfile output/qemu.pid -nographic -kernel output/ifs.bin -serial mon:stdio -object rng-random,filename=/dev/urandom,id=rng0 -device virtio-rng-pci,rng=rng0 -nographic
+c[?7l[2J[0mSeaBIOS (version 1.15.0-1)
+
+
+iPXE (https://ipxe.org) 00:03.0 CA00 PCI2.10 PnP PMM+3FF8B1F0+3FECB1F0 CA00
+Press Ctrl-B to configure iPXE (PCI 00:03.0)...                                                                               
+
+
+Booting from ROM..
+non UEFI or UEFI+CSM boot
+ACPI table not found (0x4746434d)
+overriding mask for controller 2, vector_base 0
+---> Starting slogger2
+---> Starting PCI Services
+# ---> Starting fsevmgr
+---> Starting devb
+---> Mounting file systems
+---> Mounting file systems
+Path=0 - Intel 82371SB
+ target=0 lun=0     Direct-Access(0) -          QEMU HARDDISK    Rev: 2.5+
+Path=1 - Intel 82371SB
+ target=0 lun=0            CD-ROM(5) - QEMU     QEMU DVD-ROM     Rev: 2.5+
+---> Starting Networking
+---> Starting sshd
+---> Starting misc
+
+To exit QEMU, type <ctrl>a x
+
+[?7hProcess count:23
+Startup complete
+QNX noname
+ 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+
+# uname -sr
+uname -sr
+QNX 8.0.0
+# /system/tally &
+/system/tally &
+[1] 323586
+# echo 5 > /dev/tally
+echo 5 > /dev/tally
+# echo 7 > /dev/tally
+echo 7 > /dev/tally
+# cat /dev/tally
+cat /dev/tally
+total 12 (2 writes)
+# echo banana > /dev/tally
+echo banana > /dev/tally
+# echo status:$?
+echo status:$?
+status:1
+# printf "banana\n" > /dev/tally
+printf "banana\n" > /dev/tally
+printf: write: Invalid argument
+# slay tally
+slay tally
+[1] + Terminated           /system/tally 
+# cat /dev/tally
+cat /dev/tally
+cat: /dev/tally: No such file or directory
+# xQEMU: Terminated
+
