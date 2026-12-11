@@ -4,7 +4,7 @@
 
 **Category:** Robotics & Medical
 
-**Bonus prize focus:** Best Codelab / Tutorial. [Your first QNX resource manager in 30 minutes](https://github.com/himanshu748/dosekeeper/blob/main/docs/tutorial-first-resource-manager.md) teaches how to build, boot, and exercise the standalone `/dev/tally` device on a QNX 8.0 QEMU guest. Use that URL in the designated Devpost codelab field.
+**Bonus prize focus:** Best Codelab / Tutorial. [Your first QNX resource manager in 30 minutes](https://github.com/himanshu748/dosekeeper/blob/main/docs/tutorial-first-resource-manager.md) teaches how to build, boot, and exercise the standalone `/dev/tally` device on a QNX 8.0 QEMU guest. It was run on a QNX 8.0.0 guest on 11 Dec 2026 ([serial log](https://github.com/himanshu748/dosekeeper/blob/main/qnx/tutorial/tally-qnx-run.log)). Use that URL in the designated Devpost codelab field.
 
 ## Inspiration
 
