@@ -30,7 +30,7 @@ The video runs the portable checkpoint code on Linux, then shows measurements fr
 | QNX 8.0 build and fault run | One earlier QEMU/KVM guest run, recorded as written notes in [docs/run.md](docs/run.md#measured-on-qemukvm-4-vcpus) (first recorded in PR #1, commit c1c64aa). No raw logs from that run are in the repository. |
 | Code changed since that run | Yes: the guardian's spawn-retry fix (commit 195bf08, 2026-12-06). It was exercised by a fresh live run on 2026-12-08 (below). |
 | Fresh live QNX 8.0 run (2026-12-08) | [`evidence/2026-12-08/`](evidence/2026-12-08/README.md): raw `capture-run.sh` output from `main` (`2796ff0`) on a QNX OS 8.0.0 guest in QEMU 10.0.13 under software emulation (no KVM). One dose with a kill, a hang, a rogue load and a budgeted load finished at exactly 2,000,000 nL after five restarts (recoveries 24.6 ms after kill, 63.4 ms after hang). The earlier "about 1 ms lateness under budgeted load" figure was not reproduced under emulation; see the caveats there. Includes a 56 s screen recording. |
-| Demo video | The published video shows the portable code on Linux plus the archived QNX numbers; it does not show a live QNX guest. A raw screen recording of a live guest run now exists at [`evidence/2026-12-08/screen-recording.mp4`](evidence/2026-12-08/screen-recording.mp4); a one-take plan for a new video is in [VIDEO_SHOTLIST.md](VIDEO_SHOTLIST.md). |
+| Demo video | The published video shows the portable code on Linux plus the archived QNX numbers; it does not show a live QNX guest. A captioned 1:58 cut of the live 2026-12-08 guest run is at [`docs/media/dosekeeper-qnx-demo.mp4`](docs/media/dosekeeper-qnx-demo.mp4), built by `scripts/demo-video/build.sh` from the raw [screen recording](evidence/2026-12-08/screen-recording.mp4); every number on screen comes from that run's JSON snapshots. A one-take plan for a new recording is in [VIDEO_SHOTLIST.md](VIDEO_SHOTLIST.md). |
 | `/dev/tally` codelab | Written against the QNX resource-manager API; its latest revision has not been run on a QNX guest. |
 
 To produce fresh raw evidence on a QNX 8.0 guest, start it with `scripts/run.sh` and, from a second terminal, run:
@@ -81,7 +81,7 @@ How the simulation limits motion across a controller crash:
 
 ## Build and run
 
-Requirements: Linux x86_64 host with KVM, **QNX SDP 8.0** (free [QNX Everywhere](https://www.qnx.com/products/everywhere) licence), `make`, `qemu-system-x86_64`, `curl`, and Node.js 18+.
+Requirements: Linux x86_64 host (KVM recommended; `scripts/run.sh` falls back to slower software emulation without it), **QNX SDP 8.0** (free [QNX Everywhere](https://www.qnx.com/products/everywhere) licence), `make`, `qemu-system-x86_64`, `curl`, and Node.js 18+.
 
 ```sh
 source ~/qnx800/qnxsdp-env.sh
