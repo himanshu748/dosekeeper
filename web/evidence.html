@@ -3,19 +3,94 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DoseKeeper QNX run evidence</title>
-<meta name="description" content="Recorded recovery results from the DoseKeeper QNX 8.0 simulation.">
+<title>DoseKeeper — QNX 8.0 Live Run Evidence, Video &amp; Codelab</title>
+<meta name="description" content="Recorded live QNX 8.0.0 fault-injection run (2026-12-08), 1:58 submission video, verified /dev/tally codelab, and judge rubric evidence for DoseKeeper.">
 <link rel="stylesheet" href="style.css">
+<style>
+.ev-grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));margin:24px 0}
+.ev-stat{background:rgba(15,23,42,.72);border:1px solid rgba(148,163,184,.18);border-radius:14px;padding:18px}
+.ev-stat b{display:block;font-size:24px;color:#5eead4;line-height:1.2}
+.ev-stat span{display:block;font-size:13px;color:#94a3b8;margin-top:4px}
+.ev-table{width:100%;border-collapse:collapse;margin:18px 0 24px;font-size:14px}
+.ev-table th,.ev-table td{text-align:left;padding:10px 12px;border-bottom:1px solid rgba(148,163,184,.16)}
+.ev-table th{color:#94a3b8;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.ev-table code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:#cbd5e1}
+.ev-video{margin:24px 0;border-radius:16px;overflow:hidden;border:1px solid rgba(148,163,184,.2);background:#020617}
+.ev-video iframe{display:block;width:100%;aspect-ratio:16/9;border:0}
+.ev-section{margin-top:44px}
+.ev-section h2{margin-bottom:10px}
+</style>
 </head>
 <body>
 <header class="nav">
   <a class="brand" href="index.html"><span class="drop" aria-hidden="true"></span>DoseKeeper</a>
-  <nav aria-label="Evidence links"><a class="gh" href="https://github.com/himanshu748/dosekeeper/blob/6206c753a2411ef1b85695964ac710c2a8596dac/docs/run.md#measured-on-qemukvm-4-vcpus">Archived run notes</a></nav>
+  <nav aria-label="Evidence links">
+    <a href="#live-run">2026-12-08 QNX Run</a>
+    <a href="#codelab">/dev/tally Codelab</a>
+    <a href="#rubric">Judge Rubric</a>
+    <a class="gh" href="https://github.com/himanshu748/dosekeeper/blob/6206c753a2411ef1b85695964ac710c2a8596dac/docs/run.md#measured-on-qemukvm-4-vcpus">Archived run notes</a>
+  </nav>
 </header>
 <main>
-  <section>
-    <p class="eyebrow">Recorded QNX 8.0 simulation · QEMU/KVM · 4 vCPUs</p>
-    <h1>Controller recovery</h1>
+  <section id="live-run">
+    <p class="eyebrow">QNX OS 8.0.0 · Robotics &amp; Medical · Best Codelab / Tutorial</p>
+    <h1>Kill the controller. The dose survives.</h1>
+    <p class="lede">On a live QNX OS 8.0.0 <code>x86pc</code> guest (2026-12-08, QEMU 10.0.13), DoseKeeper survived a <code>SIGKILL</code> crash, a <code>SIGSTOP</code> hang, rogue FIFO CPU starvation, and budgeted sporadic load — finishing a 2 mL dose at exactly <strong>2,000,000 nL</strong> (<code>pump.delivered_nl</code> = <code>pump.encoder_nl</code> = 2,000,000).</p>
+
+    <div class="ev-grid" aria-label="Key verified results">
+      <div class="ev-stat"><b>2,000,000 nL</b><span>Exact dose delivered across 5 restarts (0 nL overdose)</span></div>
+      <div class="ev-stat"><b>24.6 ms / 63.4 ms</b><span>Live QNX 8.0 recovery after SIGKILL &amp; SIGSTOP</span></div>
+      <div class="ev-stat"><b>/dev/tally verified</b><span>Codelab run on QNX 8.0.0 guest (2026-12-11)</span></div>
+      <div class="ev-stat"><b>13 / 13 + C tests</b><span>Host unit &amp; proxy tests passing in CI</span></div>
+    </div>
+
+    <div class="ev-video">
+      <iframe src="https://www.youtube-nocookie.com/embed/34miCDZIfZU" title="DoseKeeper live QNX 8.0 fault-injection run (1:58)" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+    </div>
+    <p>Every number in the <a href="https://youtu.be/34miCDZIfZU">1:58 submission video</a> comes from the raw JSON snapshots in <a href="https://github.com/himanshu748/dosekeeper/tree/main/evidence/2026-12-08"><code>evidence/2026-12-08/</code></a> (captured with <code>scripts/capture-run.sh</code> against <code>main</code> at <code>2796ff0</code> under QEMU software emulation without KVM).</p>
+
+    <table class="ev-table" aria-label="2026-12-08 live QNX step snapshots">
+      <thead><tr><th>Step</th><th>State</th><th>Delivered (nL)</th><th>Restarts</th><th>Last recovery</th></tr></thead>
+      <tbody>
+        <tr><td>After start</td><td><code>RUNNING</code></td><td>301,060</td><td>0</td><td>—</td></tr>
+        <tr><td>After <code>fault/kill</code> (<code>SIGKILL</code>)</td><td><code>RUNNING</code></td><td>504,282</td><td>1</td><td>24.6 ms</td></tr>
+        <tr><td>After <code>fault/hang</code> (<code>SIGSTOP</code>)</td><td><code>RUNNING</code></td><td>706,787</td><td>2</td><td>63.4 ms</td></tr>
+        <tr><td>After rogue FIFO load</td><td><code>RUNNING</code></td><td>822,112</td><td>3 (motor watchdog tripped once)</td><td>23.6 ms</td></tr>
+        <tr><td>After budgeted sporadic load</td><td><code>DONE</code></td><td>2,000,000</td><td>5 (watchdog tripped twice)</td><td>76.6 ms</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="codelab" class="ev-section">
+    <h2>Verified QNX 8.0 Codelab (Best Codelab / Tutorial)</h2>
+    <p>In <a href="https://github.com/himanshu748/dosekeeper/blob/main/docs/tutorial-first-resource-manager.md">Your first QNX resource manager in 30 minutes</a>, readers build and test a standalone <code>/dev/tally</code> resource manager using the same <code>resmgr_attach()</code> pattern as <code>/dev/pump</code>. Verified on a QNX OS 8.0.0 guest on 2026-12-11 (<a href="https://github.com/himanshu748/dosekeeper/blob/main/qnx/tutorial/tally-qnx-run.log">serial log</a>): writing <code>5</code> and <code>7</code> reads back <code>total 12 (2 writes)</code>, invalid input returns <code>Invalid argument</code>, and <code>/dev/tally</code> disappears cleanly after <code>slay tally</code>.</p>
+  </section>
+
+  <section id="rubric" class="ev-section">
+    <h2>Judge rubric &amp; limits</h2>
+    <div class="cards" aria-label="Judge rubric evidence">
+      <article class="card">
+        <h3>Technological Implementation</h3>
+        <p>Five isolated QNX processes communicating via <code>/dev/pump</code> resource manager, <code>MsgSend()</code>/<code>MsgReply()</code>, timer pulses, <code>posix_spawn()</code>, <code>SCHED_SPORADIC</code>, and CRC-protected shared memory.</p>
+      </article>
+      <article class="card">
+        <h3>Design</h3>
+        <p>Fault-injection dashboard, live delivery chart, event log, and step-by-step <a href="https://github.com/himanshu748/dosekeeper/blob/main/docs/tutorial-first-resource-manager.md"><code>/dev/tally</code> codelab</a>.</p>
+      </article>
+      <article class="card">
+        <h3>Potential Impact</h3>
+        <p>Demonstrates process-isolated fault recovery and encoder-backed dose continuity on QNX 8.0. <strong>Limit:</strong> a simulation with a simulated motor, not medical-device evidence.</p>
+      </article>
+      <article class="card">
+        <h3>Innovation &amp; AI Creativity</h3>
+        <p>Separates motor interlock, guardian watchdog, and dose controller into independent address spaces with deterministic checkpoint recovery and live fault injection.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="ev-section">
+    <p class="eyebrow">Earlier recorded QNX 8.0 simulation · QEMU/KVM · 4 vCPUs</p>
+    <h2>Controller recovery (archived KVM notes)</h2>
     <p class="lede">One documented 2 mL dose at 360 mL/h finished with 2,000,000 nL delivered in the simulation after three restarts. The motor encoder provided the delivered-volume counter after each restart.</p>
     <p>Open each recorded case to follow the fault and recovery. This walkthrough is based on the archived written notes, not a live replay or a timing benchmark.</p>
     <div class="cards" aria-label="Archived fault cases">
@@ -36,7 +111,7 @@
     <div class="cards" aria-label="Timing context and evidence limits">
       <article class="card">
         <h3>Budgeted load</h3>
-        <p>The 15-second window had about 1 ms of worst lateness per second, with one 7 ms late tick when the load process spawned.</p>
+        <p>The 15-second window had about 1 ms of worst lateness per second, with one 7 ms late tick when the load process spawned. Under 2026-12-08 software emulation without KVM, that 1 ms figure was not reproduced.</p>
       </article>
       <article class="card">
         <h3>Idle QEMU</h3>
@@ -44,11 +119,12 @@
       </article>
       <article class="card">
         <h3>Available evidence</h3>
-        <p>This offline page summarizes the written run notes. The native console needs a running QNX guest.</p>
+        <p>This offline page summarizes both the 2026-12-08 raw QNX run and the earlier written KVM notes. The native console needs a running QNX guest.</p>
       </article>
     </div>
     <div class="cta">
-      <a class="btn primary" href="https://github.com/himanshu748/dosekeeper/blob/6206c753a2411ef1b85695964ac710c2a8596dac/docs/run.md#measured-on-qemukvm-4-vcpus">Read the archived measurements</a>
+      <a class="btn primary" href="https://github.com/himanshu748/dosekeeper/tree/main/evidence/2026-12-08">Inspect 2026-12-08 raw evidence</a>
+      <a class="btn ghost" href="https://github.com/himanshu748/dosekeeper/blob/6206c753a2411ef1b85695964ac710c2a8596dac/docs/run.md#measured-on-qemukvm-4-vcpus">Read archived KVM notes</a>
       <a class="btn ghost" href="https://github.com/himanshu748/dosekeeper/blob/main/docs/run.md">Set up the native console</a>
     </div>
   </section>
@@ -57,7 +133,8 @@
   <span>DoseKeeper · QNX Global Hackathon simulation</span>
   <nav aria-label="Project documentation">
     <a href="https://github.com/himanshu748/dosekeeper/blob/main/README.md">README</a> ·
-    <a href="https://github.com/himanshu748/dosekeeper/blob/main/PROOF.md">Judge proof</a>
+    <a href="https://github.com/himanshu748/dosekeeper/blob/main/PROOF.md">Judge proof</a> ·
+    <a href="https://devpost.com/software/dosekeeper">Devpost</a>
   </nav>
 </footer>
 </body>
