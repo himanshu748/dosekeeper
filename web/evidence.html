@@ -11,7 +11,8 @@
 .ev-stat{background:rgba(15,23,42,.72);border:1px solid rgba(148,163,184,.18);border-radius:14px;padding:18px}
 .ev-stat b{display:block;font-size:24px;color:#5eead4;line-height:1.2}
 .ev-stat span{display:block;font-size:13px;color:#94a3b8;margin-top:4px}
-.ev-table{width:100%;border-collapse:collapse;margin:18px 0 24px;font-size:14px}
+.ev-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:18px 0 24px}
+.ev-table{width:100%;border-collapse:collapse;font-size:14px}
 .ev-table th,.ev-table td{text-align:left;padding:10px 12px;border-bottom:1px solid rgba(148,163,184,.16)}
 .ev-table th{color:#94a3b8;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
 .ev-table code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:#cbd5e1}
@@ -44,12 +45,20 @@
       <div class="ev-stat"><b>13 / 13 + C tests</b><span>Host unit &amp; proxy tests passing in CI</span></div>
     </div>
 
-    <div class="ev-video">
-      <iframe src="https://www.youtube-nocookie.com/embed/34miCDZIfZU" title="DoseKeeper live QNX 8.0 fault-injection run (1:58)" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+    <div class="ev-video" id="ev-video">
+      <iframe src="https://www.youtube-nocookie.com/embed/34miCDZIfZU" title="DoseKeeper live QNX 8.0 fault-injection run (1:58)" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
     </div>
+    <script>
+    if (location.protocol === 'file:') {
+      var box = document.getElementById('ev-video');
+      if (box) {
+        box.innerHTML = '<video controls preload="metadata" playsinline style="display:block;width:100%;aspect-ratio:16/9;background:#020617" src="../docs/media/dosekeeper-qnx-demo.mp4"></video>';
+      }
+    }
+    </script>
     <p>Every number in the <a href="https://youtu.be/34miCDZIfZU">1:58 submission video</a> comes from the raw JSON snapshots in <a href="https://github.com/himanshu748/dosekeeper/tree/main/evidence/2026-12-08"><code>evidence/2026-12-08/</code></a> (captured with <code>scripts/capture-run.sh</code> against <code>main</code> at <code>2796ff0</code> under QEMU software emulation without KVM).</p>
 
-    <table class="ev-table" aria-label="2026-12-08 live QNX step snapshots">
+    <div class="ev-table-wrap"><table class="ev-table" aria-label="2026-12-08 live QNX step snapshots">
       <thead><tr><th>Step</th><th>State</th><th>Delivered (nL)</th><th>Restarts</th><th>Last recovery</th></tr></thead>
       <tbody>
         <tr><td>After start</td><td><code>RUNNING</code></td><td>301,060</td><td>0</td><td>—</td></tr>
@@ -58,7 +67,7 @@
         <tr><td>After rogue FIFO load</td><td><code>RUNNING</code></td><td>822,112</td><td>3 (motor watchdog tripped once)</td><td>23.6 ms</td></tr>
         <tr><td>After budgeted sporadic load</td><td><code>DONE</code></td><td>2,000,000</td><td>5 (watchdog tripped twice)</td><td>76.6 ms</td></tr>
       </tbody>
-    </table>
+    </table></div>
   </section>
 
   <section id="codelab" class="ev-section">
