@@ -80,6 +80,9 @@ Devin AI assisted with implementation, tests, the dashboard and demo documentati
 ## Links
 
 - Repository: https://github.com/himanshu748/dosekeeper
+- Live showcase: https://himanshu748.github.io/dosekeeper/
+- Codelab PR to qnx/codelabs: https://github.com/qnx/codelabs/pull/144
+- Release v1.0.0: https://github.com/himanshu748/dosekeeper/releases/tag/v1.0.0
 - Build/run evidence: https://github.com/himanshu748/dosekeeper/blob/main/docs/run.md
 - Devpost project: https://devpost.com/software/dosekeeper
 - Public video (Devpost video field): https://youtu.be/34miCDZIfZU (1:58, live QNX 8.0 guest run, 2026-12-08)
